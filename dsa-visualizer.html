@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f8f7;
+  --card: #ffffff;
+  --stage: #f1f0ed;
+  --text: #111;
+  --sub: #555;
+  --dim: #999;
+  --rule: #e2e1dd;
+  --hover: #eceae6;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 24px 80px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 52px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.version {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  font-weight: 400;
+  margin-left: 6px;
+}
+
+.author {
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+.algo-row {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0;
+}
+
+.algo-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.group-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 500;
+  padding: 0 2px;
+  margin-bottom: 2px;
+}
+
+.algo-btns {
+  display: flex;
+  gap: 0;
+}
+
+.algo-btn {
+  padding: 8px 14px 12px;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  background: none;
+  color: var(--dim);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.algo-btn:hover { color: var(--text); }
+
+.algo-btn.active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.algo-btn.active.sort { border-bottom-color: #e59a3a; }
+.algo-btn.active.search { border-bottom-color: #38a169; }
+.algo-btn.active.graph { border-bottom-color: #7b5cc4; }
+
+.input-section {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.input-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.arr-input {
+  flex: 1;
+  min-width: 200px;
+  background: none;
+  border: none;
+  border-bottom: 1.5px solid var(--rule);
+  border-radius: 0;
+  padding: 8px 2px;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.arr-input:focus { border-bottom-color: var(--text); }
+
+.target-input {
+  width: 56px;
+  background: none;
+  border: none;
+  border-bottom: 1.5px solid var(--rule);
+  border-radius: 0;
+  padding: 8px 2px;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  text-align: center;
+}
+.target-input:focus { border-bottom-color: var(--text); }
+
+.small-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--dim);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.small-btn:hover { border-color: var(--text); color: var(--text); }
+
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.leg-block {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.stage {
+  background: var(--stage);
+  border: none;
+  border-radius: 14px;
+  padding: 32px 24px;
+  min-height: 260px;
+  margin-bottom: 10px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.stage.graph-mode {
+  align-items: center;
+  justify-content: center;
+}
+
+.step-badge {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.array-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 180px;
+  width: 100%;
+  justify-content: center;
+}
+
+.bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  border-radius: 5px 5px 2px 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 30px;
+}
+
+.bar-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--sub);
+}
+
+.info-bar {
+  padding: 8px 2px;
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.info-bar .msg { padding-left: 0; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctrl-btn {
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 1.5px solid var(--rule);
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.ctrl-btn:hover { background: var(--hover); }
+.ctrl-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.ctrl-btn.play-btn { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ctrl-btn.play-btn:hover { background: #333; }
+
+.speed-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--dim);
+  font-weight: 500;
+}
+
+input[type=range] {
+  width: 80px;
+  accent-color: var(--text);
+}
+
+.graph-svg {
+  width: 100%;
+  max-width: 500px;
+  height: 260px;
+}
+
+footer {
+  margin-top: 60px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <span class="brand">DSA Visualizer</span><span class="version">v1.0</span>
+    </div>
+    <div class="author">Richa Nitin Sapre</div>
+  </header>
+
+  <div class="algo-row">
+    <div class="algo-group">
+      <div class="group-label">Sorting</div>
+      <div class="algo-btns">
+        <button class="algo-btn sort active" data-algo="bubble" onclick="selectAlgo(this,'bubble','sort')">Bubble</button>
+        <button class="algo-btn sort" data-algo="merge" onclick="selectAlgo(this,'merge','sort')">Merge</button>
+        <button class="algo-btn sort" data-algo="quick" onclick="selectAlgo(this,'quick','sort')">Quick</button>
+      </div>
+    </div>
+    <div class="algo-group">
+      <div class="group-label">Searching</div>
+      <div class="algo-btns">
+        <button class="algo-btn search" data-algo="linear" onclick="selectAlgo(this,'linear','search')">Linear</button>
+        <button class="algo-btn search" data-algo="binary" onclick="selectAlgo(this,'binary','search')">Binary</button>
+      </div>
+    </div>
+    <div class="algo-group">
+      <div class="group-label">Graph</div>
+      <div class="algo-btns">
+        <button class="algo-btn graph" data-algo="bfs" onclick="selectAlgo(this,'bfs','graph')">BFS</button>
+        <button class="algo-btn graph" data-algo="dfs" onclick="selectAlgo(this,'dfs','graph')">DFS</button>
+        <button class="algo-btn graph" data-algo="dijkstra" onclick="selectAlgo(this,'dijkstra','graph')">Dijkstra</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-section" id="inputSection">
+    <span class="input-label">Array</span>
+    <input class="arr-input" id="arrayInput" value="38,27,43,3,9,82,10,55" />
+    <span id="searchWrap" style="display:none;align-items:center;gap:8px;font-size:12px;color:var(--dim);">
+      find <input class="target-input" id="searchTarget" type="number" value="43" />
+    </span>
+    <button class="small-btn" onclick="initAlgo()">Reset</button>
+    <button class="small-btn" onclick="randomize()">Random</button>
+  </div>
+
+  <div class="legend" id="legend">
+    <div class="leg"><div class="leg-block" style="background:#b4bcc8"></div>unvisited</div>
+    <div class="leg"><div class="leg-block" style="background:#e59a3a"></div>comparing</div>
+    <div class="leg"><div class="leg-block" style="background:#38a169"></div>sorted / found</div>
+    <div class="leg"><div class="leg-block" style="background:#e05252"></div>discarded</div>
+    <div class="leg"><div class="leg-block" style="background:#7b5cc4"></div>pivot</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="step-badge" id="stepBadge">step 0 / 0</div>
+    <div class="array-row" id="arrayViz"></div>
+  </div>
+
+  <div class="info-bar"><div class="msg" id="infoMsg">Select an algorithm and press play, or step through manually.</div></div>
+
+  <div class="controls">
+    <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()">Play</button>
+    <button class="ctrl-btn" id="prevBtn" onclick="stepBack()" disabled>&#8592; Back</button>
+    <button class="ctrl-btn" id="nextBtn" onclick="stepForward()">Step &#8594;</button>
+    <div class="speed-wrap">
+      speed
+      <input type="range" min="1" max="5" value="3" step="1" id="speedSlider" oninput="updateSpeed(this.value)" />
+      <span id="speedLabel">3</span>
+    </div>
+  </div>
+
+  <footer>
+    <span>Built by Richa Nitin Sapre</span>
+    <span>8 algorithms &middot; sorting, searching, graph traversal</span>
+  </footer>
+</div>
+
+<script>
+let steps = [], currentStep = 0, playing = false, playTimer = null, speed = 3;
+let currentAlgo = 'bubble', isGraph = false;
+const DELAYS = {1:900,2:600,3:350,4:180,5:80};
+const COLORS = {unvisited:'#b4bcc8',comparing:'#e59a3a',sorted:'#38a169',discarded:'#e05252',pivot:'#7b5cc4',current:'#e59a3a',visited:'#38a169',queued:'#e05252',start:'#7b5cc4'};
+
+function selectAlgo(btn, algo, cat) {
+  document.querySelectorAll('.algo-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentAlgo = algo;
+  initAlgo();
+}
+
+function getArray() {
+  return document.getElementById('arrayInput').value.split(',').map(x=>parseInt(x.trim())).filter(x=>!isNaN(x));
+}
+
+function randomize() {
+  const arr = Array.from({length:9},()=>Math.floor(Math.random()*90)+5);
+  document.getElementById('arrayInput').value = arr.join(',');
+  initAlgo();
+}
+
+function updateSpeed(v) {
+  speed = parseInt(v);
+  document.getElementById('speedLabel').textContent = v;
+  if (playing) { clearInterval(playTimer); playTimer = setInterval(stepForward, DELAYS[speed]); }
+}
+
+function initAlgo() {
+  stopPlay(); steps = []; currentStep = 0;
+  isGraph = ['bfs','dfs','dijkstra'].includes(currentAlgo);
+  document.getElementById('inputSection').style.display = isGraph ? 'none' : 'flex';
+  document.getElementById('searchWrap').style.display = ['linear','binary'].includes(currentAlgo) ? 'flex' : 'none';
+
+  const stage = document.getElementById('stage');
+  if (isGraph) {
+    stage.classList.add('graph-mode');
+    document.getElementById('legend').innerHTML = `
+      <div class="leg"><div class="leg-block" style="background:#7b5cc4"></div>start</div>
+      <div class="leg"><div class="leg-block" style="background:#e59a3a"></div>current</div>
+      <div class="leg"><div class="leg-block" style="background:#38a169"></div>visited</div>
+      <div class="leg"><div class="leg-block" style="background:#e05252"></div>queued</div>
+      <div class="leg"><div class="leg-block" style="background:#b4bcc8"></div>unvisited</div>`;
+  } else {
+    stage.classList.remove('graph-mode');
+    stage.innerHTML = '<div class="step-badge" id="stepBadge">step 0 / 0</div><div class="array-row" id="arrayViz"></div>';
+    document.getElementById('legend').innerHTML = `
+      <div class="leg"><div class="leg-block" style="background:#b4bcc8"></div>unvisited</div>
+      <div class="leg"><div class="leg-block" style="background:#e59a3a"></div>comparing</div>
+      <div class="leg"><div class="leg-block" style="background:#38a169"></div>sorted / found</div>
+      <div class="leg"><div class="leg-block" style="background:#e05252"></div>discarded</div>
+      <div class="leg"><div class="leg-block" style="background:#7b5cc4"></div>pivot</div>`;
+  }
+
+  const generators = {bubble:generateBubble,merge:generateMerge,quick:generateQuick,linear:generateLinear,binary:generateBinary,bfs:generateBFS,dfs:generateDFS,dijkstra:generateDijkstra};
+  generators[currentAlgo]();
+  renderStep();
+}
+
+function addStep(arr, colors, msg) { steps.push({arr:[...arr],colors:[...colors],msg}); }
+function addGraphStep(state, msg, dist) { steps.push({graphState:{...state},msg,dist:dist?{...dist}:null}); }
+
+function generateBubble() {
+  let arr=getArray(),n=arr.length,c=Array(n).fill('unvisited');
+  addStep(arr,c,'bubble sort: compare adjacent elements, swap if out of order. repeat until sorted.');
+  for(let i=0;i<n-1;i++){
+    for(let j=0;j<n-i-1;j++){
+      c=Array(n).fill('unvisited');
+      for(let k=n-i;k<n;k++)c[k]='sorted';
+      c[j]='comparing';c[j+1]='comparing';
+      addStep(arr,c,`comparing arr[${j}]=${arr[j]} and arr[${j+1}]=${arr[j+1]}`);
+      if(arr[j]>arr[j+1]){[arr[j],arr[j+1]]=[arr[j+1],arr[j]];c[j]='pivot';c[j+1]='pivot';addStep(arr,c,`${arr[j+1]} > ${arr[j]} → swap`);}
+      else{addStep(arr,c,`${arr[j]} ≤ ${arr[j+1]} → no swap`);}
+    }
+    c=Array(n).fill('unvisited');for(let k=n-i-1;k<n;k++)c[k]='sorted';
+    addStep(arr,c,`pass ${i+1} done. element in final position: ${arr[n-i-1]}`);
+  }
+  addStep(arr,Array(n).fill('sorted'),'array fully sorted.');
+}
+
+function generateLinear(){
+  let arr=getArray(),n=arr.length,target=parseInt(document.getElementById('searchTarget').value);
+  let c=Array(n).fill('unvisited');
+  addStep(arr,c,`linear search: check every element one by one until we find ${target}.`);
+  for(let i=0;i<n;i++){
+    c=Array(n).fill('unvisited');
+    for(let k=0;k<i;k++)c[k]='discarded';
+    c[i]='comparing';
+    addStep(arr,c,`index ${i}: is ${arr[i]} === ${target}?`);
+    if(arr[i]===target){c[i]='sorted';addStep(arr,c,`found ${target} at index ${i}.`);return;}
+  }
+  addStep(arr,Array(n).fill('discarded'),`${target} not found. all ${n} elements checked.`);
+}
+
+function generateBinary(){
+  let arr=[...getArray()].sort((a,b)=>a-b);
+  document.getElementById('arrayInput').value=arr.join(',');
+  const target=parseInt(document.getElementById('searchTarget').value),n=arr.length;
+  let c=Array(n).fill('unvisited');
+  addStep(arr,c,`binary search: array must be sorted first. searching for ${target}.`);
+  let lo=0,hi=n-1;
+  while(lo<=hi){
+    const mid=Math.floor((lo+hi)/2);
+    c=Array(n).fill('unvisited');
+    for(let k=0;k<lo;k++)c[k]='discarded';
+    for(let k=hi+1;k<n;k++)c[k]='discarded';
+    c[mid]='comparing';
+    addStep(arr,c,`range [${lo}..${hi}] → mid=${mid}, value=${arr[mid]}`);
+    if(arr[mid]===target){c[mid]='sorted';addStep(arr,c,`found ${target} at index ${mid}.`);return;}
+    else if(arr[mid]<target){c[mid]='discarded';addStep(arr,c,`${arr[mid]} < ${target} → search right half`);lo=mid+1;}
+    else{c[mid]='discarded';addStep(arr,c,`${arr[mid]} > ${target} → search left half`);hi=mid-1;}
+  }
+  addStep(arr,Array(n).fill('discarded'),`${target} not found.`);
+}
+
+function generateQuick(){
+  let arr=getArray(),c=Array(arr.length).fill('unvisited');
+  addStep(arr,c,'quick sort: pick a pivot, partition array around it, recurse on both halves.');
+  function qs(a,lo,hi){
+    if(lo>=hi)return;
+    const pv=a[hi];let c2=Array(a.length).fill('unvisited');
+    for(let k=lo;k<=hi;k++)c2[k]='comparing';c2[hi]='pivot';
+    addStep(a,c2,`pivot=${pv} at index ${hi}. partitioning [${lo}..${hi}]`);
+    let i=lo-1;
+    for(let j=lo;j<hi;j++){
+      if(a[j]<=pv){i++;[a[i],a[j]]=[a[j],a[i]];let c3=[...c2];c3[i]='sorted';addStep(a,c3,`${a[i]} ≤ pivot → moved to position ${i}`);}
+    }
+    [a[i+1],a[hi]]=[a[hi],a[i+1]];
+    let c4=Array(a.length).fill('unvisited');c4[i+1]='sorted';
+    addStep(a,c4,`pivot ${a[i+1]} placed at final index ${i+1}`);
+    qs(a,lo,i);qs(a,i+2,hi);
+  }
+  qs(arr,0,arr.length-1);
+  addStep(arr,Array(arr.length).fill('sorted'),'quick sort complete.');
+}
+
+function generateMerge(){
+  let arr=getArray(),c=Array(arr.length).fill('unvisited');
+  addStep(arr,c,'merge sort: divide array in halves recursively, then merge in sorted order.');
+  function ms(a,lo,hi){
+    if(lo>=hi)return;
+    const mid=Math.floor((lo+hi)/2);
+    let c2=Array(a.length).fill('unvisited');for(let k=lo;k<=hi;k++)c2[k]='comparing';
+    addStep(a,c2,`split [${lo}..${hi}] → [${lo}..${mid}] and [${mid+1}..${hi}]`);
+    ms(a,lo,mid);ms(a,mid+1,hi);
+    let L=a.slice(lo,mid+1),R=a.slice(mid+1,hi+1),i=0,j=0,k=lo;
+    while(i<L.length&&j<R.length){
+      if(L[i]<=R[j])a[k++]=L[i++];else a[k++]=R[j++];
+      let c3=Array(a.length).fill('unvisited');for(let x=lo;x<=hi;x++)c3[x]='comparing';c3[k-1]='sorted';
+      addStep(a,c3,`merging: placed ${a[k-1]} at index ${k-1}`);
+    }
+    while(i<L.length)a[k++]=L[i++];while(j<R.length)a[k++]=R[j++];
+    let c4=Array(a.length).fill('unvisited');for(let x=lo;x<=hi;x++)c4[x]='sorted';
+    addStep(a,c4,`subarray [${lo}..${hi}] merged.`);
+  }
+  ms(arr,0,arr.length-1);
+  addStep(arr,Array(arr.length).fill('sorted'),'merge sort complete.');
+}
+
+const G={nodes:['A','B','C','D','E','F','G'],edges:[['A','B'],['A','C'],['B','D'],['B','E'],['C','F'],['D','G'],['E','G'],['F','G']],weights:{'A-B':4,'B-A':4,'A-C':2,'C-A':2,'B-D':5,'D-B':5,'B-E':1,'E-B':1,'C-F':8,'F-C':8,'D-G':3,'G-D':3,'E-G':6,'G-E':6,'F-G':1,'G-F':1}};
+const NP={A:[220,30],B:[90,110],C:[350,110],D:[30,200],E:[150,200],F:[310,200],G:[190,285]};
+
+function generateBFS(){
+  steps=[];const visited=new Set(),queue=['A'];
+  let state=Object.fromEntries(G.nodes.map(n=>[n,'unvisited']));state['A']='start';
+  addGraphStep({...state},'BFS from A: explore all neighbours before going deeper (queue-based).');
+  while(queue.length){
+    const node=queue.shift();if(visited.has(node))continue;
+    visited.add(node);state={...state};state[node]='current';
+    addGraphStep({...state},`visiting ${node}. checking neighbours.`);
+    state[node]='visited';
+    for(const[a,b]of G.edges){const nb=a===node?b:b===node?a:null;if(nb&&!visited.has(nb)){queue.push(nb);if(state[nb]==='unvisited')state[nb]='queued';}}
+    addGraphStep({...state},`${node} done. queue: [${[...new Set(queue)].join(', ')}]`);
+  }
+}
+
+function generateDFS(){
+  steps=[];const visited=new Set();
+  let state=Object.fromEntries(G.nodes.map(n=>[n,'unvisited']));state['A']='start';
+  addGraphStep({...state},'DFS from A: go as deep as possible before backtracking (stack-based).');
+  function dfs(node){
+    visited.add(node);state={...state};state[node]='current';
+    addGraphStep({...state},`visiting ${node} — going deeper.`);
+    state[node]='visited';
+    for(const[a,b]of G.edges){const nb=a===node?b:b===node?a:null;if(nb&&!visited.has(nb))dfs(nb);}
+    addGraphStep({...state},`backtracking from ${node}.`);
+  }
+  dfs('A');
+}
+
+function generateDijkstra(){
+  steps=[];const dist={},visited=new Set();
+  G.nodes.forEach(n=>dist[n]=Infinity);dist['A']=0;
+  let state=Object.fromEntries(G.nodes.map(n=>[n,'unvisited']));state['A']='start';
+  addGraphStep({...state},`dijkstra from A: find shortest path to all nodes. all dist = ∞ except A = 0.`,{...dist});
+  for(let iter=0;iter<G.nodes.length;iter++){
+    let u=null;
+    for(const n of G.nodes){if(!visited.has(n)&&(u===null||dist[n]<dist[u]))u=n;}
+    if(dist[u]===Infinity)break;
+    visited.add(u);state={...state};state[u]='current';
+    addGraphStep({...state},`processing ${u} (dist=${dist[u]}). relaxing edges.`,{...dist});
+    for(const[a,b]of G.edges){
+      const nb=a===u?b:b===u?a:null;if(!nb)continue;
+      const w=G.weights[`${u}-${nb}`];
+      if(dist[u]+w<dist[nb]){dist[nb]=dist[u]+w;state[nb]='queued';addGraphStep({...state},`dist[${nb}] updated to ${dist[nb]} via ${u}.`,{...dist});}
+    }
+    state[u]='visited';addGraphStep({...state},`${u} settled. shortest = ${dist[u]}.`,{...dist});
+  }
+}
+
+function renderStep(){
+  const s=steps[currentStep];
+  if(!s)return;
+  document.getElementById('infoMsg').textContent=s.msg||'';
+  const badge=document.getElementById('stepBadge');
+  if(badge)badge.textContent=`step ${currentStep} / ${steps.length-1}`;
+  document.getElementById('prevBtn').disabled=currentStep===0;
+  document.getElementById('nextBtn').disabled=currentStep>=steps.length-1;
+  if(isGraph)renderGraph(s);
+  else renderArray(s);
+}
+
+function renderArray(s){
+  const viz=document.getElementById('arrayViz');
+  if(!viz)return;
+  const maxV=Math.max(...s.arr);
+  viz.innerHTML=s.arr.map((v,i)=>{
+    const h=Math.round((v/maxV)*160);
+    const c=COLORS[s.colors[i]]||COLORS.unvisited;
+    return `<div class="bar-wrap"><div class="bar" style="height:${h}px;background:${c};width:32px;"></div><div class="bar-val">${v}</div></div>`;
+  }).join('');
+}
+
+function renderGraph(s){
+  const stage=document.getElementById('stage');
+  const W=460,H=320;
+  let svg=`<svg class="graph-svg" viewBox="0 0 ${W} ${H}">`;
+  for(const[a,b]of G.edges){
+    const[x1,y1]=NP[a],[x2,y2]=NP[b];
+    const w=G.weights[`${a}-${b}`];
+    const mx=Math.round((x1+x2)/2),my=Math.round((y1+y2)/2);
+    svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d0cec8" stroke-width="1.5"/>`;
+    svg+=`<text x="${mx}" y="${my-5}" font-size="10" fill="#999" text-anchor="middle" font-family="'Space Mono',monospace">${w}</text>`;
+  }
+  for(const n of G.nodes){
+    const[x,y]=NP[n];
+    const c=COLORS[s.graphState[n]]||COLORS.unvisited;
+    const dist=s.dist?(s.dist[n]===Infinity?'∞':s.dist[n]):'';
+    svg+=`<circle cx="${x}" cy="${y}" r="22" fill="${c}" stroke="#f1f0ed" stroke-width="3"/>`;
+    svg+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="'Space Grotesk',sans-serif">${n}</text>`;
+    if(dist!=='')svg+=`<text x="${x}" y="${y+38}" text-anchor="middle" font-size="10" fill="#999" font-family="'Space Mono',monospace">${dist}</text>`;
+  }
+  svg+=`</svg>`;
+  stage.innerHTML=`<div class="step-badge" id="stepBadge">step ${currentStep} / ${steps.length-1}</div>${svg}`;
+}
+
+function stepForward(){if(currentStep<steps.length-1){currentStep++;renderStep();}else stopPlay();}
+function stepBack(){if(currentStep>0){currentStep--;renderStep();}}
+function togglePlay(){playing?stopPlay():startPlay();}
+function startPlay(){
+  if(currentStep>=steps.length-1)currentStep=0;
+  playing=true;document.getElementById('playBtn').textContent='Pause';
+  playTimer=setInterval(stepForward,DELAYS[speed]);
+}
+function stopPlay(){
+  playing=false;document.getElementById('playBtn').textContent='Play';
+  clearInterval(playTimer);
+}
+
+initAlgo();
+</script>
+</body>
+</html>
